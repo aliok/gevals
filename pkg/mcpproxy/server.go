@@ -145,6 +145,7 @@ func createProxyServer(ctx context.Context, cs *mcp.ClientSession, r Recorder) (
 	if opts.HasTools {
 		for t, err := range cs.Tools(ctx, &mcp.ListToolsParams{}) {
 			if err != nil {
+				fmt.Println("error listing tools:", err)
 				continue
 			}
 			s.AddTool(t, func(ctx context.Context, ctr *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -183,6 +184,7 @@ func (s *server) Run(ctx context.Context) error {
 	port := listener.Addr().(*net.TCPAddr).Port
 
 	s.url = fmt.Sprintf("http://localhost:%d/mcp", port)
+	fmt.Printf("MCP Proxy Server %q is running at %s\n", s.name, s.url)
 
 	// Signal that the server is ready (URL is set and listener is ready)
 	close(s.ready)
@@ -203,7 +205,7 @@ func (s *server) Run(ctx context.Context) error {
 	select {
 	case <-ctx.Done():
 		// Context cancelled, shutdown gracefully
-		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 500*time.Second)
 		defer cancel()
 		if err := httpServer.Shutdown(shutdownCtx); err != nil {
 			return fmt.Errorf("server shutdown failed: %w", err)

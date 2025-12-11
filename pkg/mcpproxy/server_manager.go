@@ -8,6 +8,7 @@ import (
 	"os"
 	"slices"
 	"sort"
+	"time"
 
 	"golang.org/x/sync/errgroup"
 )
@@ -126,6 +127,12 @@ func (m *serverManager) Start(ctx context.Context) error {
 }
 
 func (m *serverManager) Close() error {
+	// add a 1 minute sleep here
+	// to allow any in-flight requests to complete
+	fmt.Printf("Waiting 1 minute before shutting down servers to allow in-flight requests to complete...\n")
+	time.Sleep(1 * time.Minute)
+	fmt.Printf("Shutting down servers now.\n")
+
 	// Signal all servers to stop
 	m.cancel()
 
